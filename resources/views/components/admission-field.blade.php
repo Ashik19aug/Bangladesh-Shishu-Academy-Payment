@@ -2,7 +2,7 @@
 
 @php($controlClasses = 'w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 focus:border-[#008532] focus:outline-2 focus:-outline-offset-2 focus:outline-[#008532]')
 
-<div class="grid content-start gap-1.5">
+<div class="admission-field grid content-start gap-1.5">
     <label for="{{ $name }}" class="text-sm font-medium text-gray-900">{{ $label }}</label>
     @if ($type === 'textarea')
         <textarea id="{{ $name }}" name="{{ $name }}" rows="2" {{ $attributes->class($controlClasses) }}

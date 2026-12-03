@@ -1,147 +1,163 @@
-@php($divisionKey = 'admission-form.'.$division)
+@php($isSenior = $division === 'senior')
 
-<article aria-labelledby="admission-form-title" class="mx-auto grid w-full max-w-5xl gap-8 rounded-lg border border-gray-200 bg-white p-4 sm:p-8 lg:p-10">
-    <header class="grid grid-cols-2 items-start gap-3 sm:gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
-        <p class="col-start-1 row-start-1 grid aspect-square w-full max-w-36 place-items-center justify-self-start border border-gray-400 p-2 text-center text-xs leading-snug wrap-break-word text-gray-700 sm:p-3 sm:text-sm">{{ __('admission-form.parents_photos') }}</p>
-
-        <div class="col-span-2 row-start-2 grid justify-items-center gap-2 text-center md:col-span-1 md:col-start-2 md:row-start-1">
-            <img src="{{ asset('academy-admission-logo.png') }}" alt="" width="54" height="67" class="h-auto w-14">
-            <p class="text-xl font-semibold sm:text-2xl">{{ __('home.title') }}</p>
-            <p class="text-sm text-gray-600">{{ __('admission-form.academy_address') }}</p>
-            <p class="text-sm text-gray-600">www.shishuacademy.gov.bd</p>
-            <h1 id="admission-form-title" class="mt-2 text-2xl leading-tight font-semibold sm:text-3xl">{{ __($divisionKey.'.title') }}</h1>
+<article data-admission-form aria-labelledby="admission-form-title" class="styled-admission-form mx-auto grid w-full max-w-5xl gap-5 rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-lg sm:p-8 lg:p-10">
+    <header class="grid grid-cols-2 items-end gap-3 border-b-2 border-[#0f5132] pb-5 sm:gap-4 md:grid-cols-12">
+        <div class="col-start-1 row-start-2 grid gap-2 md:col-span-3 md:row-start-1">
+            <x-admission-field name="serial_number" :label="__('admission-form.serial_number')" class="bg-slate-50" />
+            <x-admission-photo-box :label="__('admission-form.parents_photos')" />
         </div>
 
-        <p class="col-start-2 row-start-1 grid aspect-square w-full max-w-36 place-items-center justify-self-end border border-gray-400 p-2 text-center text-xs leading-snug wrap-break-word text-gray-700 sm:p-3 sm:text-sm md:col-start-3">{{ __('admission-form.student_photos') }}</p>
+        <div class="col-span-2 row-start-1 grid justify-items-center gap-1 text-center md:col-span-6 md:col-start-4">
+            <img src="{{ asset('academy-admission-logo.png') }}" alt="" width="54" height="67" class="mb-1 h-auto w-16 sm:w-20">
+            <p class="text-2xl font-bold tracking-tight text-[#0f5132] sm:text-3xl">{{ __('home.title') }}</p>
+            <p class="text-xs font-medium text-slate-700 sm:text-sm">{{ __('admission-form.academy_address') }}</p>
+            <p class="text-xs text-slate-500">www.shishuacademy.gov.bd</p>
+            <h1 id="admission-form-title" class="mt-2 rounded-full bg-[#0f5132] px-5 py-1.5 text-base font-bold text-white shadow-sm sm:text-lg">{{ __('admission-form.'.$division.'.title') }}</h1>
+
+            <div class="mt-2 flex items-center justify-center gap-2 text-sm font-semibold">
+                <label for="academic_year">{{ __('admission-form.academic_year') }} {{ __('admission-ui.year_century') }}</label>
+                <input id="academic_year" name="academic_year" type="text" inputmode="numeric" maxlength="2" value="{{ __('admission-ui.year_suffix') }}" class="w-12 rounded border-b-2 border-[#0f5132] bg-emerald-50 px-1 text-center font-bold focus:outline-2 focus:outline-[#0f5132]">
+            </div>
+        </div>
+
+        <div class="col-start-2 row-start-2 w-full max-w-36 justify-self-end md:col-span-3 md:col-start-10 md:row-start-1">
+            <x-admission-photo-box :label="__('admission-form.student_photos')" />
+        </div>
     </header>
 
-    <div class="grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-2">
-        <x-admission-field name="serial_number" :label="__('admission-form.serial_number')" />
-        <x-admission-field name="academic_year" :label="__('admission-form.academic_year')" :placeholder="__('admission-form.academic_year_prefix')" inputmode="numeric" />
+    <x-admission-form-section number="1" :title="__('admission-ui.course_section')" class="border-slate-200 bg-slate-50/70">
+        <x-admission-form-options name="subject" :label="__('admission-form.select_subject')" :options="__('admission-form.'.$division.'.subjects')" layout="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
+        <x-admission-form-options name="course_year" :label="__('admission-form.course_year')" :options="__('admission-form.'.$division.'.course_years')" :hint="$isSenior ? null : __('admission-form.course_year_note')" />
+    </x-admission-form-section>
 
-        <div class="grid gap-1.5 sm:col-span-2">
-            <label for="subject" class="text-sm font-medium">{{ __('admission-form.subject') }}</label>
-            <select id="subject" name="subject" class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base focus:border-[#008532] focus:outline-2 focus:-outline-offset-2 focus:outline-[#008532]">
-                <option value="">{{ __('admission-form.select_subject') }}</option>
-                @foreach (__($divisionKey.'.subjects') as $value => $label)
-                    <option value="{{ $value }}">{{ $label }}</option>
-                @endforeach
-            </select>
-        </div>
-
-        <fieldset class="grid gap-2 sm:col-span-2" @if ($division === 'junior') aria-describedby="course-year-note" @endif>
-            <legend class="mb-2 text-sm font-medium">{{ __('admission-form.course_year') }}</legend>
-            <div class="flex flex-wrap gap-x-5 gap-y-2">
-                @foreach (__($divisionKey.'.course_years') as $value => $label)
-                    <label class="flex items-center gap-2 text-sm">
-                        <input type="radio" name="course_year" value="{{ $value }}" class="accent-[#008532]">
-                        {{ $label }}
-                    </label>
-                @endforeach
-            </div>
-            @if ($division === 'junior')
-                <p id="course-year-note" class="text-sm text-gray-600">{{ __('admission-form.course_year_note') }}</p>
-            @endif
-        </fieldset>
-    </div>
-
-    <section aria-labelledby="student-heading" class="grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-2">
-        <h2 id="student-heading" class="text-lg font-semibold sm:col-span-2">{{ __('admission-form.student_details') }}</h2>
-        <x-admission-field name="student_name_bn" :label="__('admission-form.student_name_bn')" lang="bn" />
-        <x-admission-field name="student_name_en" :label="__('admission-form.student_name_en')" lang="en" />
-        <x-admission-field name="nationality" :label="__('admission-form.nationality')" />
-        <x-admission-field name="date_of_birth" :label="__('admission-form.date_of_birth')" type="date" />
-        <div class="grid min-w-0 gap-1.5 sm:col-span-2">
-            <label for="birth_registration_number" class="text-sm font-medium">{{ __('admission-form.birth_registration_number') }}</label>
-            <div class="birth-registration-blocks w-full max-w-[34rem] overflow-clip border border-gray-400 bg-white focus-within:outline-2 focus-within:outline-[#008532]">
-                <input id="birth_registration_number" name="birth_registration_number" type="text" dir="ltr" inputmode="numeric" maxlength="17"
-                    aria-describedby="birth-registration-hint" class="block bg-transparent py-2 font-mono text-base outline-none">
-            </div>
-            <p id="birth-registration-hint" class="text-sm text-gray-600">{{ __('admission-form.birth_certificate_note') }}</p>
-        </div>
-    </section>
-
-    @foreach (['mother', 'father'] as $parent)
-        <section aria-labelledby="{{ $parent }}-heading" class="grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-2">
-            <h2 id="{{ $parent }}-heading" class="text-lg font-semibold sm:col-span-2">{{ __('admission-form.'.$parent.'.heading') }}</h2>
-            <x-admission-field :name="$parent.'_name_bn'" :label="__('admission-form.'.$parent.'.name_bn')" lang="bn" />
-            <x-admission-field :name="$parent.'_name_en'" :label="__('admission-form.'.$parent.'.name_en')" lang="en" />
-            <x-admission-field :name="$parent.'_occupation'" :label="__('admission-form.occupation')" />
-            <x-admission-field :name="$parent.'_mobile'" :label="__('admission-form.mobile')" type="tel" />
-        </section>
-    @endforeach
-
-    <section aria-labelledby="contact-heading" class="grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-2">
-        <h2 id="contact-heading" class="text-lg font-semibold sm:col-span-2">{{ __('admission-form.contact_details') }}</h2>
-        <x-admission-field name="present_address" :label="__('admission-form.present_address')" type="textarea" />
-        <x-admission-field name="permanent_address" :label="__('admission-form.permanent_address')" type="textarea" />
-        <x-admission-field name="alternate_number" :label="__('admission-form.alternate_number')" type="tel" />
-        <x-admission-field name="contact_relationship" :label="__('admission-form.contact_relationship')" />
-        <x-admission-field name="email" :label="__('admission-form.email')" type="email" />
-        <x-admission-field name="whatsapp" :label="__('admission-form.whatsapp')" type="tel" />
-    </section>
-
-    <section aria-labelledby="school-heading" class="grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-6">
-        <h2 id="school-heading" class="text-lg font-semibold sm:col-span-6">{{ __('admission-form.school_details') }}</h2>
-        <div class="sm:col-span-6">
-            <x-admission-field name="school_name_and_address" :label="__('admission-form.school_name_and_address')" type="textarea" />
-        </div>
-        @foreach (['school_class', 'school_section', 'school_roll'] as $field)
-            <div class="sm:col-span-2">
-                <x-admission-field :name="$field" :label="__('admission-form.'.$field)" />
-            </div>
-        @endforeach
-    </section>
-
-    <section aria-labelledby="classes-heading" class="grid gap-5 border-t border-gray-200 pt-6">
-        <h2 id="classes-heading" class="text-lg font-semibold">{{ __('admission-form.class_and_training') }}</h2>
-
-        <fieldset class="grid gap-2" aria-describedby="class-time-note">
-            <legend class="mb-2 text-sm font-medium">{{ __('admission-form.class_time') }}</legend>
-            <div class="flex flex-wrap gap-x-5 gap-y-2">
-                @foreach (__($divisionKey.'.class_times') as $value => $label)
-                    <label class="flex items-center gap-2 text-sm">
-                        <input type="radio" name="class_time" value="{{ $value }}" class="accent-[#008532]">
-                        {{ $label }}
-                    </label>
-                @endforeach
-            </div>
-            <p id="class-time-note" class="text-sm text-gray-600">{{ __('admission-form.class_time_note') }}</p>
-        </fieldset>
-
-        <fieldset aria-describedby="other-training-note">
-            <legend class="mb-2 text-sm font-medium">{{ __('admission-form.other_training') }}</legend>
-            <div class="flex flex-wrap gap-x-5 gap-y-2">
-                @foreach (__('admission-form.yes_no') as $value => $label)
-                    <label class="flex items-center gap-2 text-sm">
-                        <input type="radio" name="other_training" value="{{ $value }}" class="accent-[#008532]">
-                        {{ $label }}
-                    </label>
-                @endforeach
-            </div>
-            <p id="other-training-note" class="mt-2 text-sm text-gray-600">{{ __('admission-form.other_training_note') }}</p>
-        </fieldset>
-
+    <x-admission-form-section number="2" :title="__('admission-form.student_details')" class="border-slate-200 bg-white">
         <div class="grid gap-4 sm:grid-cols-2">
-            <x-admission-field name="training_institution_1" :label="__('admission-form.institution_1')" />
-            <x-admission-field name="training_institution_2" :label="__('admission-form.institution_2')" />
-            <x-admission-field name="student_signature" :label="__('admission-form.student_signature')" />
-            <x-admission-field name="student_signature_date" :label="__('admission-form.signature_date')" type="date" />
+            <x-admission-field name="student_name_bn" :label="__('admission-form.student_name_bn')" lang="bn" />
+            <x-admission-field name="student_name_en" :label="__('admission-form.student_name_en')" lang="en" class="uppercase" />
+            <x-admission-field name="nationality" :label="__('admission-form.nationality')" :value="__('admission-ui.default_nationality')" />
+            <x-admission-field name="date_of_birth" :label="__('admission-form.date_of_birth')" type="date" />
         </div>
-    </section>
 
-    <section aria-labelledby="guardian-heading" class="grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-2">
-        <h2 id="guardian-heading" class="text-lg font-semibold sm:col-span-2">{{ __('admission-form.guardian_section') }}</h2>
-        <div class="sm:col-span-2">
-            <x-admission-field name="guardian_name" :label="__('admission-form.guardian_name')" />
+        <div class="grid min-w-0 items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/60 p-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div class="grid min-w-0 gap-1.5">
+                <label for="birth_registration_number" class="text-sm font-semibold">{{ __('admission-form.birth_registration_number') }}</label>
+                <div class="birth-registration-blocks w-full overflow-clip rounded-lg border border-slate-300 bg-white focus-within:outline-2 focus-within:outline-[#0f5132]">
+                    <input id="birth_registration_number" name="birth_registration_number" type="text" dir="ltr" inputmode="numeric" maxlength="17"
+                        aria-describedby="birth-registration-hint" class="block bg-transparent py-2 font-mono text-base outline-none">
+                </div>
+            </div>
+            <label class="flex items-start gap-2 text-sm text-amber-900">
+                <input type="checkbox" name="birth_certificate_attached" class="mt-0.5 size-4 shrink-0 accent-[#0f5132]">
+                <span>
+                    {{ __('admission-ui.birth_certificate_attached') }}
+                    <span id="birth-registration-hint" class="block text-xs text-slate-600">{{ __('admission-form.birth_certificate_note') }}</span>
+                </span>
+            </label>
         </div>
-        <p class="text-sm leading-relaxed text-gray-700 sm:col-span-2">{{ __('admission-form.guardian_declaration') }}</p>
-        <x-admission-field name="guardian_signature" :label="__('admission-form.guardian_signature')" />
-        <x-admission-field name="guardian_signature_date" :label="__('admission-form.signature_date')" type="date" />
-    </section>
+        @if ($isSenior)
+            <x-admission-address-fields />
+            <x-admission-school-fields />
+            <div class="grid gap-3 sm:grid-cols-2">
+                <x-admission-field name="email" :label="__('admission-form.email')" type="email" />
+                <x-admission-field name="whatsapp" :label="__('admission-form.whatsapp')" type="tel" />
+            </div>
+        @endif
+    </x-admission-form-section>
 
-    <div class="border-t border-gray-200 pt-6">
-        <button type="submit" disabled class="w-full cursor-not-allowed rounded-md bg-[#008532] px-6 py-2.5 text-sm font-semibold text-white opacity-60">
+    <x-admission-form-section number="3" :title="__($isSenior ? 'admission-ui.parents_and_guardian_section' : 'admission-ui.parents_section')" class="border-slate-200 bg-white">
+        @foreach (['mother', 'father'] as $parent)
+            <fieldset @class(['grid gap-3 sm:grid-cols-2 lg:grid-cols-4', 'border-b border-dashed border-slate-200 pb-4' => $parent === 'mother'])>
+                <legend class="mb-2.5 text-xs font-bold tracking-wide text-slate-600 uppercase">{{ __('admission-form.'.$parent.'.heading') }}</legend>
+                <x-admission-field :name="$parent.'_name_bn'" :label="__('admission-form.'.$parent.'.name_bn')" lang="bn" />
+                <x-admission-field :name="$parent.'_name_en'" :label="__('admission-form.'.$parent.'.name_en')" lang="en" class="uppercase" />
+                <x-admission-field :name="$parent.'_occupation'" :label="__('admission-form.occupation')" />
+                <x-admission-field :name="$parent.'_mobile'" :label="__('admission-form.mobile')" type="tel" />
+            </fieldset>
+        @endforeach
+        @if ($isSenior)
+            <div class="grid gap-3 sm:grid-cols-2">
+                <x-admission-field name="alternate_number" :label="__('admission-form.alternate_number')" type="tel" />
+                <x-admission-field name="contact_relationship" :label="__('admission-form.contact_relationship')" />
+            </div>
+        @endif
+    </x-admission-form-section>
+
+    @unless ($isSenior)
+        <x-admission-form-section number="4" :title="__('admission-form.contact_details')" class="border-slate-200 bg-white">
+            <x-admission-address-fields />
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <x-admission-field name="alternate_number" :label="__('admission-form.alternate_number')" type="tel" />
+                <x-admission-field name="contact_relationship" :label="__('admission-form.contact_relationship')" />
+                <x-admission-field name="whatsapp" :label="__('admission-form.whatsapp')" type="tel" />
+                <x-admission-field name="email" :label="__('admission-form.email')" type="email" />
+            </div>
+        </x-admission-form-section>
+    @endunless
+
+    <x-admission-form-section :number="$isSenior ? 4 : 5" :title="__($isSenior ? 'admission-ui.schedule_and_training' : 'admission-ui.school_and_schedule')" class="border-slate-200 bg-white">
+        @unless ($isSenior)
+            <x-admission-school-fields />
+        @endunless
+        <div class="grid gap-3">
+            <p class="justify-self-start rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800">{{ __('admission-ui.fixed_schedule') }}</p>
+            <div class="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-3 lg:grid-cols-2">
+                @if ($isSenior)
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-semibold">{{ __('admission-ui.class_days') }}</legend>
+                        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                            @foreach (['class_day_one' => 'first_day', 'class_day_two' => 'second_day'] as $field => $label)
+                                <div class="grid gap-1.5">
+                                    <label for="{{ $field }}" class="text-xs font-semibold">{{ __('admission-ui.'.$label) }}</label>
+                                    <select id="{{ $field }}" name="{{ $field }}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-[#0f5132]">
+                                        <option value="">{{ __('admission-ui.select_day') }}</option>
+                                        @foreach (__('admission-ui.weekdays') as $value => $day)
+                                            <option value="{{ $value }}">{{ $day }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                @else
+                    <div class="group grid content-start gap-2">
+                        <x-admission-form-options name="class_days" :label="__('admission-ui.class_days')" :options="__('admission-ui.day_options')" />
+                        <div class="hidden group-has-[input[value=other]:checked]:block">
+                            <x-admission-field name="custom_class_days" :label="__('admission-ui.custom_days')" />
+                        </div>
+                    </div>
+                @endif
+                <x-admission-form-options name="class_time" :label="__('admission-form.class_time')" :options="__('admission-form.'.$division.'.class_times')" :hint="__('admission-form.class_time_note')" />
+            </div>
+        </div>
+        <div class="group grid gap-3 border-t border-slate-200 pt-4">
+            <x-admission-form-options name="other_training" :label="__('admission-form.other_training')" :options="__('admission-form.yes_no')" />
+            <div class="hidden gap-3 sm:grid-cols-2 group-has-[input[value=yes]:checked]:grid">
+                <x-admission-field name="training_institution_1" :label="__('admission-form.institution_1')" />
+                <x-admission-field name="training_institution_2" :label="__('admission-form.institution_2')" />
+            </div>
+        </div>
+    </x-admission-form-section>
+
+    <x-admission-form-section :number="$isSenior ? 5 : 6" :title="__('admission-ui.payment_section')" class="border-2 border-emerald-800/30 bg-emerald-50/60">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+                <x-admission-field name="fee_amount" :label="__('admission-ui.fee_amount')" type="number" min="0" step="0.01" />
+            </div>
+            <div class="lg:col-span-8">
+                <x-admission-field name="fee_amount_words" :label="__('admission-ui.fee_amount_words')" />
+            </div>
+        </div>
+    </x-admission-form-section>
+
+    <x-admission-form-section :number="$isSenior ? 6 : 7" :title="__('admission-form.guardian_section')" class="border-slate-300 bg-white">
+        <div class="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <x-admission-field name="guardian_name" :label="__('admission-form.guardian_name')" class="sm:max-w-xs" />
+            <p class="text-sm leading-relaxed">{{ __('admission-form.guardian_declaration') }}</p>
+        </div>
+    </x-admission-form-section>
+
+    <div class="border-t border-slate-200 pt-5">
+        <button type="submit" disabled class="w-full cursor-not-allowed rounded-xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white opacity-60">
             {{ __('admission-form.submit') }}
         </button>
     </div>

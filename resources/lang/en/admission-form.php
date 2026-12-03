@@ -96,11 +96,8 @@ return [
     'other_training_note' => 'If yes, enter the name of the institution.',
     'institution_1' => 'Institution name 1',
     'institution_2' => 'Institution name 2',
-    'student_signature' => 'Applicant’s signature',
-    'signature_date' => 'Date',
     'guardian_section' => 'To be completed by the guardian',
     'guardian_name' => 'Guardian’s name',
     'guardian_declaration' => 'As the applicant’s guardian, I pledge to follow all rules for training classes at the Bangladesh Shishu Academy head office. I will ensure that the applicant attends classes, takes examinations on time, and participates in and attends events organized by the Academy. I will follow all directions issued by the Academy authorities.',
-    'guardian_signature' => 'Guardian’s signature',
     'submit' => 'Submit',
 ];

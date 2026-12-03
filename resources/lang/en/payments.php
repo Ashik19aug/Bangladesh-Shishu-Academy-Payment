@@ -13,6 +13,5 @@ return [
     ],
     'check' => [
         'title' => 'Check Payment',
-        'description' => 'You’ll be able to check your payment status here soon.',
     ],
 ];

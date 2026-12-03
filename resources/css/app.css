@@ -8,6 +8,51 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+@layer utilities {
+    .payment-check-page:lang(bn) {
+        font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+    }
+
+    .styled-admission-form:lang(bn) {
+        font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+    }
+
+    .styled-admission-form .admission-field label {
+        font-weight: 600;
+        color: var(--color-slate-700);
+    }
+
+    .styled-admission-form .admission-field :is(input, textarea) {
+        border-color: var(--color-slate-300);
+        border-radius: var(--radius-lg);
+        font-size: var(--text-sm);
+    }
+
+    .styled-admission-form .admission-field :is(input, textarea):focus {
+        border-color: #0f5132;
+        outline-color: #0f5132;
+    }
+}
+
+@media print {
+    @page payment-receipt {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    .payment-check-page {
+        page: payment-receipt;
+        display: block;
+        min-height: auto;
+        background: white;
+        print-color-adjust: exact;
+    }
+
+    .payment-check-page > nav {
+        display: none;
+    }
+}
+
 @layer base {
     body {
         background-color: #faf9f6;
