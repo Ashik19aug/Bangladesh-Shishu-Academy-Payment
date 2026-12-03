@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/usr/bin/php8.4",
+            "args": [
+                "/var/ssl_project/application/Bangladesh-Shishu-Academy-Payment/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
