@@ -18,3 +18,21 @@
         background-blend-mode: multiply;
     }
 }
+
+@layer components {
+    .birth-registration-blocks {
+        container-type: inline-size;
+        background-image: linear-gradient(to right, transparent calc(100% - 1px), var(--color-gray-400) 0);
+        background-size: calc(100% / 17) 100%;
+        background-repeat: repeat-x;
+    }
+
+    .birth-registration-blocks input {
+        --digit-cell-width: calc(100cqi / 17);
+
+        /* Leave room for trailing letter spacing so the last digit stays aligned. */
+        width: calc(100% + var(--digit-cell-width));
+        padding-inline-start: calc((var(--digit-cell-width) - 1ch) / 2);
+        letter-spacing: calc(var(--digit-cell-width) - 1ch);
+    }
+}
