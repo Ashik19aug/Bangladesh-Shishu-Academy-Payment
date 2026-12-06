@@ -1,10 +1,24 @@
 @php($isSenior = $division === 'senior')
 
-<article data-admission-form aria-labelledby="admission-form-title" class="styled-admission-form mx-auto grid w-full max-w-5xl gap-5 rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-lg sm:p-8 lg:p-10">
+<form method="POST" action="{{ route('payments.admission.store', ['division' => $division]) }}" enctype="multipart/form-data" data-admission-form aria-labelledby="admission-form-title" class="styled-admission-form mx-auto grid w-full max-w-5xl gap-5 rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-lg sm:p-8 lg:p-10">
+    @csrf
+
+    @if (session('admission_saved'))
+        <div role="alert" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
+            {{ __('admission-ui.submission_saved') }}
+        </div>
+    @endif
+
+    @if ($errors->hasAny(['parents_photo', 'student_photo']))
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
+            {{ __('admission-ui.photo_upload_error') }}
+        </div>
+    @endif
+
     <header class="grid grid-cols-2 items-end gap-3 border-b-2 border-[#0f5132] pb-5 sm:gap-4 md:grid-cols-12">
         <div class="col-start-1 row-start-2 grid gap-2 md:col-span-3 md:row-start-1">
             <x-admission-field name="serial_number" :label="__('admission-form.serial_number')" class="bg-slate-50" />
-            <x-admission-photo-box :label="__('admission-form.parents_photos')" />
+            <x-admission-photo-box name="parents_photo" :label="__('admission-form.parents_photos')" />
         </div>
 
         <div class="col-span-2 row-start-1 grid justify-items-center gap-1 text-center md:col-span-6 md:col-start-4">
@@ -21,7 +35,7 @@
         </div>
 
         <div class="col-start-2 row-start-2 w-full max-w-36 justify-self-end md:col-span-3 md:col-start-10 md:row-start-1">
-            <x-admission-photo-box :label="__('admission-form.student_photos')" />
+            <x-admission-photo-box name="student_photo" :label="__('admission-form.student_photos')" />
         </div>
     </header>
 
@@ -141,7 +155,9 @@
     <x-admission-form-section :number="$isSenior ? 5 : 6" :title="__('admission-ui.payment_section')" class="border-2 border-emerald-800/30 bg-emerald-50/60">
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
             <div class="lg:col-span-4">
-                <x-admission-field name="fee_amount" :label="__('admission-ui.fee_amount')" type="number" min="0" step="0.01" />
+                <x-admission-field name="fee_amount" :label="__('admission-ui.fee_amount')" type="number" min="0" step="0.01" required
+                    :aria-invalid="$errors->has('fee_amount') ? 'true' : null"
+                    :hint="$errors->has('fee_amount') ? __('admission-ui.fee_amount_invalid') : null" />
             </div>
             <div class="lg:col-span-8">
                 <x-admission-field name="fee_amount_words" :label="__('admission-ui.fee_amount_words')" />
@@ -157,8 +173,8 @@
     </x-admission-form-section>
 
     <div class="border-t border-slate-200 pt-5">
-        <button type="submit" disabled class="w-full cursor-not-allowed rounded-xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white opacity-60">
+        <button type="submit" class="w-full cursor-pointer rounded-xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132]">
             {{ __('admission-form.submit') }}
         </button>
     </div>
-</article>
+</form>

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'submission_saved' => 'Your admission form was submitted successfully.',
+    'photo_upload_error' => 'Choose a JPEG, PNG, GIF, BMP, or WebP image up to 2 MB for each photo.',
     'section_numbers' => [1 => '1', '2', '3', '4', '5', '6', '7'],
     'choose_photo' => 'Choose a photo',
     'year_century' => '20',
@@ -31,5 +33,6 @@ return [
     ],
     'payment_section' => 'Admission fee and payment details',
     'fee_amount' => 'Admission fee (৳)',
+    'fee_amount_invalid' => 'Enter an admission fee of 0 or more, with up to two decimal places.',
     'fee_amount_words' => 'Amount in words',
 ];
