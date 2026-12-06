@@ -1,5 +1,7 @@
+@props(['paymentRequired' => false])
+
 <div class="grid gap-4 sm:grid-cols-2">
-    <x-admission-field name="present_address" :label="__('admission-form.present_address')" type="textarea" />
+    <x-admission-field name="present_address" :label="__('admission-form.present_address')" type="textarea" :required="$paymentRequired" />
     <div class="grid content-start gap-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="permanent_address" class="text-sm font-semibold">{{ __('admission-form.permanent_address') }}</label>

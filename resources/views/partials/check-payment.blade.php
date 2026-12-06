@@ -22,14 +22,14 @@
         <div class="mx-auto max-w-2xl p-5 sm:p-7">
             <form method="GET" action="{{ route('payments.check') }}">
                 <label for="payment-serial" class="mb-2 block text-sm font-bold text-slate-800">
-                    {{ __('payment-check.serial_label') }} <span class="text-rose-600" aria-hidden="true">*</span>
+                    {{ __($online || $realPayment ? 'payment-check.reference_label' : 'payment-check.serial_label') }} <span class="text-rose-600" aria-hidden="true">*</span>
                 </label>
                 <div class="flex flex-col gap-2.5 sm:flex-row">
                     <div class="relative min-w-0 flex-1">
                         <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-slate-400" aria-hidden="true">#</span>
-                        <input id="payment-serial" name="serial" type="text" value="{{ $serial }}" placeholder="{{ __('payment-check.serial_example') }}"
+                        <input id="payment-serial" name="serial" type="text" value="{{ $serial }}" @unless($online || $realPayment) placeholder="{{ __('payment-check.serial_example') }}" @endunless
                             autocomplete="off" maxlength="64" required
-                            @if ($searched && ! $record) aria-invalid="true" aria-describedby="payment-search-error" @endif
+                            @if ($searched && ! $record && ! $realPayment) aria-invalid="true" aria-describedby="payment-search-error" @endif
                             class="w-full rounded-xl border-2 border-slate-300 bg-slate-50 py-3 pr-4 pl-10 text-base font-semibold focus:border-[#0f5132] focus:bg-white focus:outline-2 focus:outline-emerald-500/30">
                     </div>
                     <button type="submit" class="cursor-pointer rounded-xl bg-[#0f5132] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#0a3622] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132]">
@@ -38,30 +38,55 @@
                 </div>
             </form>
 
-            @if ($searched && ! $record)
+            @if ($searched && ! $record && ! $realPayment)
                 <div id="payment-search-error" role="alert" class="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
-                    <p class="font-bold">{{ __($serial === '' ? 'payment-check.serial_required' : 'payment-check.not_found') }}</p>
-                    @if ($serial !== '')
+                    <p class="font-bold">{{ __($online ? 'payment-check.reference_not_found' : ($serial === '' ? 'payment-check.serial_required' : 'payment-check.not_found')) }}</p>
+                    @if ($serial !== '' && ! $online)
                         <p class="mt-0.5">{{ __('payment-check.not_found_help') }}</p>
                     @endif
                 </div>
             @endif
 
-            <div class="mt-4 border-t border-slate-200 pt-3.5">
-                <p class="mb-2 text-xs font-semibold text-slate-600">{{ __('payment-check.demo_label') }}</p>
-                <div class="flex flex-wrap gap-2">
-                    @foreach ($samples as $sample)
-                        <a href="{{ route('payments.check', ['serial' => $sample['serial']]) }}"
-                            class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132] {{ $statusColors[$sample['status']] }}">
-                            {{ $sample['serial'] }} · {{ __('payment-check.statuses.'.$sample['status']) }} ({{ __('payment-check.divisions.'.$sample['division']) }})
-                        </a>
-                    @endforeach
+            @unless ($online || $realPayment)
+                <div class="mt-4 border-t border-slate-200 pt-3.5">
+                    <p class="mb-2 text-xs font-semibold text-slate-600">{{ __('payment-check.demo_label') }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($samples as $sample)
+                            <a href="{{ route('payments.check', ['serial' => $sample['serial']]) }}"
+                                class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132] {{ $statusColors[$sample['status']] }}">
+                                {{ $sample['serial'] }} · {{ __('payment-check.statuses.'.$sample['status']) }} ({{ __('payment-check.divisions.'.$sample['division']) }})
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endunless
         </div>
     </section>
 
-    @if ($record)
+    @if ($realPayment)
+        <section class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-md sm:p-7" aria-labelledby="admission-payment-status">
+            <h2 id="admission-payment-status" class="text-xl font-bold text-[#0f5132]">{{ __('payment-check.live_statuses.'.$realPayment->status) }}</h2>
+            <dl class="grid gap-2 text-sm sm:grid-cols-2">
+                <div>
+                    <dt class="font-semibold text-slate-600">{{ __('payment-check.payment_reference') }}</dt>
+                    <dd class="break-all font-mono text-slate-900">{{ $realPayment->transaction_id }}</dd>
+                </div>
+                <div>
+                    <dt class="font-semibold text-slate-600">{{ __('payment-check.form_fee') }}</dt>
+                    <dd class="font-semibold text-slate-900">৳ {{ number_format($realPayment->amount_minor / 100, 2) }}</dd>
+                </div>
+                @if ($realPayment->paid_at)
+                    <div>
+                        <dt class="font-semibold text-slate-600">{{ __('payment-check.payment_date') }}</dt>
+                        <dd>{{ \Illuminate\Support\Carbon::parse($realPayment->paid_at)->toDateString() }}</dd>
+                    </div>
+                @endif
+            </dl>
+            @if (in_array($realPayment->status, ['pending', 'review'], true))
+                <p class="text-sm text-slate-600">{{ __('payment-check.check_again') }}</p>
+            @endif
+        </section>
+    @elseif ($record)
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs print:hidden">
             <p class="text-sm font-semibold text-emerald-800">{{ __('payment-check.found') }}</p>
             <div class="flex flex-wrap gap-2">
@@ -74,7 +99,7 @@
             </div>
         </div>
         @include('partials.payment-receipt', ['statusColor' => $statusColors[$record['status']]])
-    @else
+    @elseif (! $online)
         <section class="rounded-2xl border-2 border-dashed border-slate-300 bg-white/90 p-8 text-center sm:p-12">
             <span class="mx-auto mb-3 grid size-14 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-2xl font-semibold text-[#0f5132]" aria-hidden="true">৳</span>
             <h2 class="text-lg font-bold text-slate-800">{{ __('payment-check.empty_title') }}</h2>

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\AdmissionPaymentGateway;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 
 class CheckPaymentController extends Controller
 {
@@ -76,15 +78,22 @@ class CheckPaymentController extends Controller
         }
 
         $record = null;
-        if (preg_match('/\A(?:BSA-2026-)?([0-9]{4})\z/', $normalizedSerial, $matches) === 1) {
+        $realPayment = null;
+        $online = config('services.sslcommerz.enabled');
+        if (! $online && preg_match('/\A(?:BSA-2026-)?([0-9]{4})\z/', $normalizedSerial, $matches) === 1) {
             $record = $samples[$matches[1]] ?? null;
+        } elseif (preg_match('/\A'.AdmissionPaymentGateway::REFERENCE_PATTERN.'\z/', $normalizedSerial) === 1) {
+            $realPayment = DB::table('admission_payments')->where('transaction_id', $normalizedSerial)
+                ->first(['transaction_id', 'status', 'amount_minor', 'paid_at']);
         }
 
         return view('welcome', [
             'page' => 'payments.check',
             'samples' => $samples,
+            'online' => $online,
             'record' => $record,
-            'serial' => $record['serial'] ?? $serial,
+            'realPayment' => $realPayment,
+            'serial' => $realPayment->transaction_id ?? $record['serial'] ?? $serial,
             'searched' => $request->has('serial'),
         ]);
     }

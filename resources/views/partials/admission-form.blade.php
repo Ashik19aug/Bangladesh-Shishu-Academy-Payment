@@ -1,7 +1,33 @@
-@php($isSenior = $division === 'senior')
+@php
+    $isSenior = $division === 'senior';
+    $online = config('services.sslcommerz.enabled');
+    $savedReference = session('checkout_start_failed') ?? session('checkout_already_submitted');
+@endphp
 
 <form method="POST" action="{{ route('payments.admission.store', ['division' => $division]) }}" enctype="multipart/form-data" data-admission-form aria-labelledby="admission-form-title" class="styled-admission-form mx-auto grid w-full max-w-5xl gap-5 rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-lg sm:p-8 lg:p-10">
     @csrf
+
+    @if ($online)
+        <input type="hidden" name="payment_reference" value="{{ $savedReference ?? 'BSA-'.strtoupper(bin2hex(random_bytes(12))) }}">
+    @endif
+
+    @if (session('checkout_unavailable'))
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
+            {{ __('admission-ui.checkout_unavailable') }}
+        </div>
+    @endif
+
+    @if ($savedReference)
+        <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
+            {{ __(session('checkout_start_failed') ? 'admission-ui.checkout_start_failed' : 'admission-ui.checkout_already_submitted', ['reference' => $savedReference]) }}
+        </div>
+    @endif
+
+    @if ($errors->hasAny(['payment_reference', 'guardian_name', 'email', 'present_address', 'payment_city', 'payment_postcode', 'payment_phone']))
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
+            {{ __('admission-ui.checkout_details_invalid') }}
+        </div>
+    @endif
 
     @if (session('admission_saved'))
         <div role="alert" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
@@ -69,10 +95,10 @@
             </label>
         </div>
         @if ($isSenior)
-            <x-admission-address-fields />
+            <x-admission-address-fields :payment-required="$online" />
             <x-admission-school-fields />
             <div class="grid gap-3 sm:grid-cols-2">
-                <x-admission-field name="email" :label="__('admission-form.email')" type="email" />
+                <x-admission-field name="email" :label="__('admission-form.email')" type="email" :required="$online" :maxlength="$online ? 50 : null" />
                 <x-admission-field name="whatsapp" :label="__('admission-form.whatsapp')" type="tel" />
             </div>
         @endif
@@ -98,12 +124,12 @@
 
     @unless ($isSenior)
         <x-admission-form-section number="4" :title="__('admission-form.contact_details')" class="border-slate-200 bg-white">
-            <x-admission-address-fields />
+            <x-admission-address-fields :payment-required="$online" />
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <x-admission-field name="alternate_number" :label="__('admission-form.alternate_number')" type="tel" />
                 <x-admission-field name="contact_relationship" :label="__('admission-form.contact_relationship')" />
                 <x-admission-field name="whatsapp" :label="__('admission-form.whatsapp')" type="tel" />
-                <x-admission-field name="email" :label="__('admission-form.email')" type="email" />
+                <x-admission-field name="email" :label="__('admission-form.email')" type="email" :required="$online" :maxlength="$online ? 50 : null" />
             </div>
         </x-admission-form-section>
     @endunless
@@ -155,26 +181,36 @@
     <x-admission-form-section :number="$isSenior ? 5 : 6" :title="__('admission-ui.payment_section')" class="border-2 border-emerald-800/30 bg-emerald-50/60">
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
             <div class="lg:col-span-4">
-                <x-admission-field name="fee_amount" :label="__('admission-ui.fee_amount')" type="number" min="0" step="0.01" required
+                <x-admission-field name="fee_amount" :label="__('admission-ui.fee_amount')" type="number" step="0.01" required
+                    :min="$online ? \App\AdmissionPaymentGateway::MINIMUM_AMOUNT : 0"
+                    :max="$online ? \App\AdmissionPaymentGateway::MAXIMUM_AMOUNT : null"
+                    :value="is_scalar(old('fee_amount')) ? old('fee_amount') : null"
                     :aria-invalid="$errors->has('fee_amount') ? 'true' : null"
-                    :hint="$errors->has('fee_amount') ? __('admission-ui.fee_amount_invalid') : null" />
+                    :hint="$errors->has('fee_amount') ? __($online ? 'admission-ui.online_fee_amount_invalid' : 'admission-ui.fee_amount_invalid') : null" />
             </div>
             <div class="lg:col-span-8">
                 <x-admission-field name="fee_amount_words" :label="__('admission-ui.fee_amount_words')" />
             </div>
         </div>
+        @if ($online)
+            <div class="grid gap-4 sm:grid-cols-3">
+                <x-admission-field name="payment_phone" :label="__('admission-ui.payment_phone')" type="tel" autocomplete="tel" maxlength="20" pattern="\+?[0-9]{7,19}" required />
+                <x-admission-field name="payment_city" :label="__('admission-ui.payment_city')" autocomplete="address-level2" maxlength="50" required />
+                <x-admission-field name="payment_postcode" :label="__('admission-ui.payment_postcode')" autocomplete="postal-code" maxlength="30" required />
+            </div>
+        @endif
     </x-admission-form-section>
 
     <x-admission-form-section :number="$isSenior ? 6 : 7" :title="__('admission-form.guardian_section')" class="border-slate-300 bg-white">
         <div class="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-            <x-admission-field name="guardian_name" :label="__('admission-form.guardian_name')" class="sm:max-w-xs" />
+            <x-admission-field name="guardian_name" :label="__('admission-form.guardian_name')" class="sm:max-w-xs" :required="$online" :maxlength="$online ? 50 : null" />
             <p class="text-sm leading-relaxed">{{ __('admission-form.guardian_declaration') }}</p>
         </div>
     </x-admission-form-section>
 
     <div class="border-t border-slate-200 pt-5">
         <button type="submit" class="w-full cursor-pointer rounded-xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132]">
-            {{ __('admission-form.submit') }}
+            {{ __($online ? 'admission-ui.continue_to_payment' : 'admission-form.submit') }}
         </button>
     </div>
 </form>

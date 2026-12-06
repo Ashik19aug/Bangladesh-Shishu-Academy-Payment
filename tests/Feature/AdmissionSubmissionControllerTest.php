@@ -12,6 +12,13 @@ use Tests\TestCase;
 
 class AdmissionSubmissionControllerTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.sslcommerz.enabled' => false]);
+    }
+
     #[TestWith(['junior', 'class_days', 'friday_saturday', '500', 'en', 'Your admission form was submitted successfully.'])]
     #[TestWith(['senior', 'class_day_one', 'monday', '500.25', 'bn', 'আপনার ভর্তি ফরম সফলভাবে জমা হয়েছে।'])]
     public function test_submission_saves_the_form_and_displays_a_success_alert(string $division, string $scheduleField, string $scheduleValue, string $feeAmount, string $locale, string $message): void

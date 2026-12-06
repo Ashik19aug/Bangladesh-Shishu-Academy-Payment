@@ -7,6 +7,13 @@ use Tests\TestCase;
 
 class PaymentPageTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['services.sslcommerz.enabled' => false]);
+    }
+
     #[TestWith(['/make-payment', 'Make Payment', 'Online payments will be available here soon.'])]
     public function test_payment_page_shows_its_placeholder_content(string $path, string $title, string $description): void
     {

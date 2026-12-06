@@ -3,6 +3,18 @@
 return [
     'portal_title' => 'Admission Fee and Payment Verification Portal',
     'serial_label' => 'Enter your admission serial number',
+    'reference_label' => 'Enter your payment reference',
+    'reference_not_found' => 'Enter a valid admission payment reference.',
+    'payment_reference' => 'Payment reference',
+    'check_again' => 'Keep this reference and check back for the confirmed result.',
+    'live_statuses' => [
+        'pending' => 'Payment confirmation pending',
+        'review' => 'Payment needs review',
+        'paid' => 'Payment confirmed',
+        'failed' => 'Payment failed',
+        'cancelled' => 'Payment cancelled',
+        'expired' => 'Payment expired',
+    ],
     'serial_example' => 'e.g. BSA-2026-1001 or 1001',
     'demo_label' => 'Sample records',
     'empty_title' => 'View an admission fee receipt',

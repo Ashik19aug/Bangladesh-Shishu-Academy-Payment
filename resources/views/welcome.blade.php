@@ -25,7 +25,7 @@
     <body @class(['flex min-h-dvh flex-col text-gray-900 antialiased', 'payment-check-page' => $isPaymentCheck])>
         {{-- Match the 225 px left and 224 px right borders of the 1470 px background image. --}}
         <nav aria-label="{{ __('home.navigation') }}" class="relative mr-[calc(100%*224/1470)] ml-[calc(100%*225/1470)] flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-black/10 bg-[#008532] px-3 py-2 text-white sm:gap-4 sm:px-6">
-            <span class="w-full text-center text-sm font-semibold sm:w-auto sm:text-left">{{ __('home.title') }}</span>
+            <a href="https://shishuacademy.gov.bd/" class="w-full text-center text-sm font-semibold sm:w-auto sm:text-left">{{ __('home.title') }}</a>
 
             <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
                 @foreach (['home' => 'home.home', 'payments.make' => 'payments.make.title', 'payments.check' => 'payments.check.title'] as $menuPage => $label)
@@ -59,8 +59,8 @@
                 @php($nextLocale = app()->isLocale('bn') ? 'en' : 'bn')
                 <form method="POST" action="{{ route('language.update', ['locale' => $nextLocale, 'page' => $page]) }}">
                     @csrf
-                    @if ($isPaymentCheck && $record)
-                        <input type="hidden" name="serial" value="{{ $record['serial'] }}">
+                    @if ($isPaymentCheck && $serial !== '')
+                        <input type="hidden" name="serial" value="{{ $serial }}">
                     @endif
                     <button type="submit" lang="{{ $nextLocale }}" class="cursor-pointer rounded-md border border-white/60 px-3 py-2 text-sm font-semibold hover:bg-black/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         {{ $nextLocale === 'bn' ? 'বাংলা' : 'English' }}

@@ -14,6 +14,13 @@ return [
     |
     */
 
+    'sslcommerz' => [
+        'enabled' => env('SSLCOMMERZ_ENABLED', true),
+        'sandbox' => env('SSLCOMMERZ_SANDBOX', true),
+        'store_id' => env('SSLCOMMERZ_STORE_ID'),
+        'store_password' => env('SSLCOMMERZ_STORE_PASSWORD'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
