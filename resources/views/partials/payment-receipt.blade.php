@@ -31,9 +31,9 @@
     </span>
 
     <header class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#0f5132] pb-4">
-        <div class="flex items-center gap-3">
-            <img src="{{ asset('academy-admission-logo.png') }}" alt="" class="h-16 w-auto shrink-0">
-            <div>
+        <div class="flex min-w-0 items-center gap-3">
+            <img src="{{ asset('academy-admission-logo.png') }}" alt="" class="h-12 w-auto shrink-0 sm:h-16 print:h-16">
+            <div class="min-w-0 wrap-anywhere">
                 <h2 id="payment-invoice-heading" class="text-lg font-bold text-[#0f5132] sm:text-xl">{{ __('home.title') }}</h2>
                 <p class="text-xs text-slate-600">{{ __('admission-form.academy_address') }}</p>
                 <p class="text-xs text-slate-600">www.shishuacademy.gov.bd</p>
@@ -45,7 +45,7 @@
         </div>
     </header>
 
-    <div class="mb-5 grid gap-4 md:grid-cols-2 print:grid-cols-2">
+    <div class="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2 print:grid-cols-2">
         @foreach ($invoiceDetails as $group => $details)
             <section class="min-w-0 rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 break-inside-avoid">
                 <h3 class="mb-2.5 border-b border-slate-200 pb-1.5 text-xs font-bold tracking-wide text-[#0f5132] uppercase">
@@ -53,9 +53,9 @@
                 </h3>
                 <dl class="grid gap-1.5 text-xs sm:text-sm print:text-xs">
                     @foreach ($details as $label => $value)
-                        <div class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
+                        <div class="grid grid-cols-1 gap-x-2 gap-y-0.5 wrap-anywhere sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] print:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                             <dt class="text-slate-600">{{ __('payment-check.'.$label) }}</dt>
-                            <dd class="text-right font-semibold wrap-break-word text-slate-900">{{ $value }}</dd>
+                            <dd class="font-semibold text-slate-900 sm:text-right print:text-right">{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>
@@ -64,7 +64,7 @@
     </div>
 
     <div class="overflow-hidden rounded-xl border border-slate-300">
-        <table class="w-full text-left text-xs sm:text-sm">
+        <table class="w-full text-left text-xs wrap-anywhere sm:text-sm">
             <thead class="bg-[#0f5132] text-white">
                 <tr>
                     <th scope="col" class="px-2 py-2.5 text-center sm:px-3">{{ __('payment-check.row_number') }}</th>

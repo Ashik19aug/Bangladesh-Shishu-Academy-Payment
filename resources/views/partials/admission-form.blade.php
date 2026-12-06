@@ -66,7 +66,7 @@
     </header>
 
     <x-admission-form-section number="1" :title="__('admission-ui.course_section')" class="border-slate-200 bg-slate-50/70">
-        <x-admission-form-options name="subject" :label="__('admission-form.select_subject')" :options="__('admission-form.'.$division.'.subjects')" layout="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
+        <x-admission-form-options name="subject" :label="__('admission-form.select_subject')" :options="__('admission-form.'.$division.'.subjects')" layout="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
         <x-admission-form-options name="course_year" :label="__('admission-form.course_year')" :options="__('admission-form.'.$division.'.course_years')" :hint="$isSenior ? null : __('admission-form.course_year_note')" />
     </x-admission-form-section>
 

@@ -6,20 +6,20 @@
     ];
 @endphp
 
-<main class="mx-auto grid w-full max-w-4xl flex-1 content-start gap-5 px-3 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0">
+<main class="mx-auto grid w-full max-w-4xl flex-1 grid-cols-1 content-start gap-5 px-3 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0">
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md print:hidden" aria-labelledby="payment-check-heading">
-        <header class="flex flex-col items-center gap-4 bg-linear-to-r from-[#0a3622] via-[#0f5132] to-emerald-800 px-5 py-5 text-center text-white sm:flex-row sm:px-8 sm:text-left">
+        <header class="flex flex-col items-center gap-4 bg-linear-to-r from-[#0a3622] via-[#0f5132] to-emerald-800 px-4 py-5 text-center text-white sm:flex-row sm:px-8 sm:text-left">
             <div class="grid size-16 shrink-0 place-items-center rounded-xl bg-white shadow-sm">
                 <img src="{{ asset('academy-admission-logo.png') }}" alt="" class="h-12 w-auto">
             </div>
-            <div>
+            <div class="min-w-0 wrap-anywhere">
                 <h1 id="payment-check-heading" class="text-xl font-bold tracking-tight sm:text-2xl">{{ __('home.title') }}</h1>
                 <p class="mt-0.5 text-sm text-emerald-100">{{ __('payment-check.portal_title') }}</p>
                 <p class="mt-1 text-xs text-emerald-100">{{ __('admission-form.academy_address') }} · www.shishuacademy.gov.bd</p>
             </div>
         </header>
 
-        <div class="mx-auto max-w-2xl p-5 sm:p-7">
+        <div class="mx-auto max-w-2xl p-4 sm:p-7">
             <form method="GET" action="{{ route('payments.check') }}">
                 <label for="payment-serial" class="mb-2 block text-sm font-bold text-slate-800">
                     {{ __($online || $realPayment ? 'payment-check.reference_label' : 'payment-check.serial_label') }} <span class="text-rose-600" aria-hidden="true">*</span>
@@ -53,7 +53,7 @@
                     <div class="flex flex-wrap gap-2">
                         @foreach ($samples as $sample)
                             <a href="{{ route('payments.check', ['serial' => $sample['serial']]) }}"
-                                class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132] {{ $statusColors[$sample['status']] }}">
+                                class="flex min-h-11 max-w-full items-center rounded-lg border px-3 py-1.5 text-xs font-semibold wrap-anywhere hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132] {{ $statusColors[$sample['status']] }}">
                                 {{ $sample['serial'] }} · {{ __('payment-check.statuses.'.$sample['status']) }} ({{ __('payment-check.divisions.'.$sample['division']) }})
                             </a>
                         @endforeach
@@ -64,7 +64,7 @@
     </section>
 
     @if ($realPayment)
-        <section class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-md sm:p-7" aria-labelledby="admission-payment-status">
+        <section class="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-md sm:p-7" aria-labelledby="admission-payment-status">
             <h2 id="admission-payment-status" @class([
                 'text-xl font-bold',
                 'text-rose-800' => $realPayment->status === 'failed',
@@ -73,7 +73,7 @@
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div>
                     <dt class="font-semibold text-slate-600">{{ __('payment-check.payment_reference') }}</dt>
-                    <dd class="break-all font-mono text-slate-900">{{ $realPayment->transaction_id }}</dd>
+                    <dd class="font-mono wrap-anywhere text-slate-900">{{ $realPayment->transaction_id }}</dd>
                 </div>
                 <div>
                     <dt class="font-semibold text-slate-600">{{ __('payment-check.form_fee') }}</dt>
@@ -91,20 +91,20 @@
             @endif
         </section>
     @elseif ($record)
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs print:hidden">
+        <div class="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs sm:flex sm:flex-wrap sm:items-center sm:justify-between print:hidden">
             <p class="text-sm font-semibold text-emerald-800">{{ __('payment-check.found') }}</p>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('payments.check') }}" class="rounded-lg bg-slate-100 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">
+            <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                <a href="{{ route('payments.check') }}" class="grid min-h-11 place-items-center rounded-lg bg-slate-100 px-3.5 py-2 text-center text-sm font-semibold wrap-anywhere text-slate-700 hover:bg-slate-200">
                     {{ __('payment-check.clear') }}
                 </a>
-                <button type="button" data-print-payment class="cursor-pointer rounded-lg bg-[#0f5132] px-4 py-2 text-sm font-bold text-white hover:bg-[#0a3622]">
+                <button type="button" data-print-payment class="min-h-11 cursor-pointer rounded-lg bg-[#0f5132] px-4 py-2 text-sm font-bold wrap-anywhere text-white hover:bg-[#0a3622]">
                     {{ __('payment-check.print') }}
                 </button>
             </div>
         </div>
         @include('partials.payment-receipt', ['statusColor' => $statusColors[$record['status']]])
     @elseif (! $online)
-        <section class="rounded-2xl border-2 border-dashed border-slate-300 bg-white/90 p-8 text-center sm:p-12">
+        <section class="rounded-2xl border-2 border-dashed border-slate-300 bg-white/90 px-4 py-8 text-center sm:p-12">
             <span class="mx-auto mb-3 grid size-14 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-2xl font-semibold text-[#0f5132]" aria-hidden="true">৳</span>
             <h2 class="text-lg font-bold text-slate-800">{{ __('payment-check.empty_title') }}</h2>
             <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">{{ __('payment-check.empty_help') }}</p>
