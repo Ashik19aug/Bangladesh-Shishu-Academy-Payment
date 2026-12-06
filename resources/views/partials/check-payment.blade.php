@@ -57,7 +57,6 @@
                         </a>
                     @endforeach
                 </div>
-                <p class="mt-2 text-xs text-slate-600">{{ __('payment-check.demo_help') }}</p>
             </div>
         </div>
     </section>

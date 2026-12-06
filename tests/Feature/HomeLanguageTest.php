@@ -16,7 +16,7 @@ class HomeLanguageTest extends TestCase
             ->assertOk()
             ->assertSee('lang="bn"', false)
             ->assertSee('<title>বাংলাদেশ শিশু একাডেমি</title>', false)
-            ->assertSeeText('প্রচ্ছদ')
+            ->assertSeeText('হোম')
             ->assertSeeText('বাংলাদেশ শিশু একাডেমির অনলাইন পেমেন্ট পোর্টালে স্বাগতম।')
             ->assertSeeText('English');
     }

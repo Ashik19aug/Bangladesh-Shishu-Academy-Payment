@@ -55,7 +55,7 @@ class PaymentPageTest extends TestCase
             ->assertDontSeeText('Tuition / course fee')
             ->assertDontSeeText('ID card and miscellaneous fees')
             ->assertSee('data-print-payment', false)
-            ->assertSeeText('This sample invoice is for demonstration only.');
+            ->assertDontSeeText('This sample invoice is for demonstration only.');
     }
 
     #[TestWith(['1234', 'No sample record found'])]

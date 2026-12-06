@@ -95,9 +95,4 @@
             </tfoot>
         </table>
     </div>
-
-    <footer class="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-        <strong>{{ __('payment-check.sample_only') }}</strong>
-        <p>{{ __('payment-check.receipt_disclaimer') }}</p>
-    </footer>
 </article>
