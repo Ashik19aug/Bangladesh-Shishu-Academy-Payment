@@ -65,7 +65,11 @@
 
     @if ($realPayment)
         <section class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-md sm:p-7" aria-labelledby="admission-payment-status">
-            <h2 id="admission-payment-status" class="text-xl font-bold text-[#0f5132]">{{ __('payment-check.live_statuses.'.$realPayment->status) }}</h2>
+            <h2 id="admission-payment-status" @class([
+                'text-xl font-bold',
+                'text-rose-800' => $realPayment->status === 'failed',
+                'text-[#0f5132]' => $realPayment->status !== 'failed',
+            ])>{{ __('payment-check.live_statuses.'.$realPayment->status) }}</h2>
             <dl class="grid gap-2 text-sm sm:grid-cols-2">
                 <div>
                     <dt class="font-semibold text-slate-600">{{ __('payment-check.payment_reference') }}</dt>
