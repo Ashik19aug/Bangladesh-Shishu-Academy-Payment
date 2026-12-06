@@ -77,7 +77,7 @@
             @include('partials.check-payment')
         @else
             <main class="grid flex-1 place-items-center px-6 py-12 text-center">
-                <div class="flex max-w-xl flex-col gap-4">
+                <div @class(['flex max-w-xl flex-col gap-4', 'home-intro' => $page === 'home'])>
                     <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">
                         {{ __($page.'.title') }}
                     </h1>

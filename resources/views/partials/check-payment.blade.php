@@ -8,7 +8,7 @@
 
 <main class="mx-auto grid w-full max-w-4xl flex-1 grid-cols-1 content-start gap-5 px-3 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0">
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md print:hidden" aria-labelledby="payment-check-heading">
-        <header class="flex flex-col items-center gap-4 bg-linear-to-r from-[#0a3622] via-[#0f5132] to-emerald-800 px-4 py-5 text-center text-white sm:flex-row sm:px-8 sm:text-left">
+        <header class="payment-check-intro flex flex-col items-center gap-4 bg-linear-to-r from-[#0a3622] via-[#0f5132] to-emerald-800 px-4 py-5 text-center text-white sm:flex-row sm:px-8 sm:text-left">
             <div class="grid size-16 shrink-0 place-items-center rounded-xl bg-white shadow-sm">
                 <img src="{{ asset('academy-admission-logo.png') }}" alt="" class="h-12 w-auto">
             </div>
@@ -64,7 +64,7 @@
     </section>
 
     @if ($realPayment)
-        <section class="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-md sm:p-7" aria-labelledby="admission-payment-status">
+        <section class="payment-check-details grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-md sm:p-7" aria-labelledby="admission-payment-status">
             <h2 id="admission-payment-status" @class([
                 'text-xl font-bold',
                 'text-rose-800' => $realPayment->status === 'failed',
@@ -104,7 +104,7 @@
         </div>
         @include('partials.payment-receipt', ['statusColor' => $statusColors[$record['status']]])
     @elseif (! $online)
-        <section class="rounded-2xl border-2 border-dashed border-slate-300 bg-white/90 px-4 py-8 text-center sm:p-12">
+        <section class="payment-check-details rounded-2xl border-2 border-dashed border-slate-300 bg-white/90 px-4 py-8 text-center sm:p-12">
             <span class="mx-auto mb-3 grid size-14 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-2xl font-semibold text-[#0f5132]" aria-hidden="true">৳</span>
             <h2 class="text-lg font-bold text-slate-800">{{ __('payment-check.empty_title') }}</h2>
             <p class="mx-auto mt-1 max-w-md text-sm text-slate-600">{{ __('payment-check.empty_help') }}</p>

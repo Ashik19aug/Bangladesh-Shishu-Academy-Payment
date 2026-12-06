@@ -38,6 +38,24 @@ if (admissionForm) {
             preview.hidden = false;
         });
     }
+
+    if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            for (const { isIntersecting, target } of entries) {
+                if (isIntersecting) {
+                    if (!target.matches(':focus-within')) {
+                        target.dataset.admissionReveal = 'entered';
+                    }
+
+                    observer.unobserve(target);
+                }
+            }
+        });
+
+        for (const section of admissionForm.querySelectorAll('[data-admission-reveal]')) {
+            revealObserver.observe(section);
+        }
+    }
 }
 
 document.querySelector('[data-print-payment]')?.addEventListener('click', () => window.print());

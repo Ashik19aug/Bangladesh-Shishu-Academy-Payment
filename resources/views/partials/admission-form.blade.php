@@ -41,7 +41,7 @@
         </div>
     @endif
 
-    <header class="grid grid-cols-2 items-end gap-3 border-b-2 border-[#0f5132] pb-5 sm:gap-4 md:grid-cols-12">
+    <header data-admission-reveal class="grid grid-cols-2 items-end gap-3 border-b-2 border-[#0f5132] pb-5 sm:gap-4 md:grid-cols-12">
         <div class="col-start-1 row-start-2 grid gap-2 md:col-span-3 md:row-start-1">
             <x-admission-field name="serial_number" :label="__('admission-form.serial_number')" class="bg-slate-50" />
             <x-admission-photo-box name="parents_photo" :label="__('admission-form.parents_photos')" />
@@ -208,7 +208,7 @@
         </div>
     </x-admission-form-section>
 
-    <div class="border-t border-slate-200 pt-5">
+    <div data-admission-reveal class="border-t border-slate-200 pt-5">
         <button type="submit" class="w-full cursor-pointer rounded-xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5132]">
             {{ __($online ? 'admission-ui.continue_to_payment' : 'admission-form.submit') }}
         </button>

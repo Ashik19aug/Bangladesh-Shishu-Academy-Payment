@@ -25,7 +25,7 @@
     ];
 @endphp
 
-<article aria-labelledby="payment-invoice-heading" class="relative isolate overflow-hidden rounded-2xl border-2 border-[#0f5132]/80 bg-white p-4 shadow-lg sm:p-8 print:rounded-none print:p-4 print:shadow-none">
+<article aria-labelledby="payment-invoice-heading" class="payment-check-details relative isolate overflow-hidden rounded-2xl border-2 border-[#0f5132]/80 bg-white p-4 shadow-lg sm:p-8 print:rounded-none print:p-4 print:shadow-none">
     <span aria-hidden="true" class="pointer-events-none absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 -rotate-30 text-center text-4xl font-extrabold whitespace-nowrap text-[#0f5132]/10 sm:text-6xl">
         {{ __('payment-check.sample_only') }}
     </span>
